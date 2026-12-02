@@ -844,9 +844,6 @@ class AppL10nZh extends AppL10n {
   String get noLyrics => '沒有歌詞';
 
   @override
-  String get castNoLyrics => '暫無歌詞';
-
-  @override
   String get lyricShareTitle => '區域網路歌詞頁';
 
   @override
@@ -3241,9 +3238,6 @@ class AppL10nZhHans extends AppL10nZh {
   String get noLyrics => '没有歌词';
 
   @override
-  String get castNoLyrics => '暂无歌词';
-
-  @override
   String get lyricShareTitle => '局域网歌词页';
 
   @override
@@ -5636,9 +5630,6 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get noLyrics => '沒有歌詞';
-
-  @override
-  String get castNoLyrics => '暫無歌詞';
 
   @override
   String get lyricShareTitle => '區域網路歌詞頁';

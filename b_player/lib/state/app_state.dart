@@ -967,6 +967,9 @@ class AppState extends ChangeNotifier {
         _localCurrent = item;
         _persistPlaylistStructure();
         edge.notifyTrackChanged();
+        // 歌词预热跑在重映射之前，那次取词因曲目还没进内存曲库瞬间失败；
+        // 重映射成功后不补一次，lyricLines 整首歌都是空的，素材一直空白。
+        unawaited(_warmArt(item.trackKey));
       }
     }
     if (_disposed || gen != _localGen) return;

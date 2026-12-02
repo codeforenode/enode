@@ -54,7 +54,7 @@
     k: 1, w: 1920, h: 1080,
     screen: null,
     lines: [], durationMs: 0,
-    hasTrack: false, noLyrics: '',
+    hasTrack: false,
     // 闲时引导语的开关。默认 false：宁可先不显示，也别让「扫码点歌」压在正在放的歌上。
     idle: false,
     anchor: { positionMs: 0, wallMs: 0, playing: false }
@@ -222,10 +222,6 @@
     var pad = Math.min(20 * kk, W * 0.05);
     var avail = Math.max(1, W - pad * 2);
     var rows = rowsOf(cfg.lines, style);
-    // 有曲目却没取到歌词：给一行「暂无歌词」，样式等同非当前句；待机态保持空白。
-    if (!rows.length && cfg.hasTrack && cfg.noLyrics) {
-      rows = [{ t: cfg.noLyrics, c: false, i: -1, w: null, s: 0, e: 0 }];
-    }
     var base = num(style.fontSize, 88) * kk;
     var gap = num(style.lineGap, 0) * kk;
     var sx = Math.max(0.4, Math.min(2, num(style.textWidth, 100) / 100));
@@ -582,7 +578,6 @@
         cfg.h = num(next.geometry.h, cfg.h);
       }
       if (next.lines) cfg.lines = next.lines;
-      if (next.noLyrics) cfg.noLyrics = str(next.noLyrics);
       if (next.nowPlaying) {
         cfg.durationMs = num(next.nowPlaying.durationMs, 0);
         cfg.hasTrack = next.nowPlaying.hasTrack === true;

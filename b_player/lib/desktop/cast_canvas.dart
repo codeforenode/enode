@@ -386,8 +386,8 @@ class CastCanvas {
     await _compose();
     final p = <String, Object?>{};
     if (_style != null) p['style'] = _style;
-    // 整份重发（含 noLyrics/idle/nowPlaying）：页面重载后 window.enode 归零，
-    // 手工拆字段会把这些漏掉，闲时引导语和占位文案要等下一次歌词变化才回来。
+    // 整份重发（含 idle/nowPlaying）：页面重载后 window.enode 归零，
+    // 手工拆字段会把这些漏掉，闲时引导语要等下一次歌词变化才回来。
     if (_lyric != null) p.addAll(_lyric!);
     if (_tick != null) p['tick'] = _tick!['tick'];
     if (p.isNotEmpty) await _eval('window.enodeCanvas.push(${jsonEncode(p)});');

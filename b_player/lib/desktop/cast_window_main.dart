@@ -396,7 +396,6 @@ class _CastWindowViewState extends State<CastWindowView> {
           index: widget.model.lyricIndex,
           positionMs: widget.model.positionMs,
           durationMs: widget.model.durationMs,
-          placeholder: widget.model.hasTrack ? l10n.castNoLyrics : '',
         ),
       );
 }

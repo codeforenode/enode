@@ -1416,7 +1416,6 @@ class _ScreenCastPanelState extends State<ScreenCastPanel> {
           index: lyricIndexAt(lines, math.max(0, _positionMs)),
           positionMs: _positionMs,
           durationMs: _durationMs,
-          placeholder: widget.state.nowPlaying != null ? t.castNoLyrics : '',
         );
       case CastMaterialType.text || CastMaterialType.idleText:
         final color = Color(m.color);

@@ -33,7 +33,6 @@ Future<({int current, int other})> _paint(
   WidgetTester tester,
   int positionMs, {
   List<LyricLine> lines = _lines,
-  String placeholder = '',
 }) async {
   final key = GlobalKey();
   await tester.pumpWidget(
@@ -52,7 +51,6 @@ Future<({int current, int other})> _paint(
               lines: lines,
               index: 0,
               positionMs: positionMs,
-              placeholder: placeholder,
             ),
           ),
         ),
@@ -99,22 +97,19 @@ void main() {
       expect(texts(const CastStyle(lines: 2), 2), ['下一句']);
     });
 
-    test('没有歌词时占位只出一行、按非当前句样式', () {
-      final rows = castLyricRows(const CastStyle(), const [], -1, placeholder: '暂无歌词');
-      expect(rows.map((r) => r.text), ['暂无歌词']);
-      expect(rows.single.current, false);
+    test('没有歌词时不给任何行', () {
       expect(castLyricRows(const CastStyle(), const [], -1), isEmpty);
     });
   });
 
-  group('无歌词占位', () {
-    testWidgets('有曲目没歌词时画出占位文案', (tester) async {
-      final painted = await _paint(tester, 0, lines: const [], placeholder: '暂无歌词');
-      expect(painted.other, greaterThan(0));
+  group('无歌词留空', () {
+    testWidgets('有曲目没歌词时不画任何字', (tester) async {
+      final painted = await _paint(tester, 0, lines: const []);
+      expect(painted.other, 0);
       expect(painted.current, 0);
     });
 
-    testWidgets('待机态没有占位，也不画任何字', (tester) async {
+    testWidgets('待机态同样不画任何字', (tester) async {
       final painted = await _paint(tester, 0, lines: const []);
       expect(painted.other, 0);
       expect(painted.current, 0);
