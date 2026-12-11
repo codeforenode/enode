@@ -75,7 +75,9 @@ jobs:
   windows:
     name: Windows
     needs: verify
-    runs-on: windows-latest
+    # windows-latest 已切到只有 VS2027 的镜像，Flutter 3.44.8 的 CMake 生成器不认识它；
+    # 固定到带 VS2022 的 windows-2022（runner-images#15373）。
+    runs-on: windows-2022
     env:
       ENODE_CEF_ARCHIVE_NAME: enode_cef_149.0.7827.156_chrome_win64.tar.bz2
       ENODE_CEF_ARCHIVE_SHA256: e25a19a756aab54e0ab13ce0bbb9c342246d883fdbf39e82cca04f5f225a4f18
