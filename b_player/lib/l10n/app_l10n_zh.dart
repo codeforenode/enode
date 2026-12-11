@@ -46,6 +46,19 @@ class AppL10nZh extends AppL10n {
   String get audioOutputSaveFailed => '聲音輸出已變更，但偏好儲存失敗，請重新選擇以重試。';
 
   @override
+  String get duckInAnnounceTitle => '點歌插播提示音';
+
+  @override
+  String get duckInAnnounceHint =>
+      '客人用 QQ音樂、網易雲等外部播放器放歌時收到點歌，會先暫停外部播放器、播提示音再播點播歌曲，播完自動恢復。';
+
+  @override
+  String get duckInPauseFailedNotice => '有顧客點歌，但無法自動暫停目前的播放器，請手動暫停，讓點播歌曲播出。';
+
+  @override
+  String get duckInResumeFailedNotice => '點播歌曲已播完，但無法自動恢復原本的播放器，請手動繼續播放。';
+
+  @override
   String get settingsTitle => '設定';
 
   @override
@@ -2441,6 +2454,19 @@ class AppL10nZhHans extends AppL10nZh {
   String get audioOutputSaveFailed => '声音输出已更改，但偏好保存失败，请重新选择以重试。';
 
   @override
+  String get duckInAnnounceTitle => '点歌插播提示音';
+
+  @override
+  String get duckInAnnounceHint =>
+      '客人用 QQ音乐、网易云等外部播放器放歌时收到点歌，会先暂停外部播放器、播提示音再播点播歌曲，播完自动恢复。';
+
+  @override
+  String get duckInPauseFailedNotice => '有顾客点歌，但无法自动暂停当前的播放器，请手动暂停，让点播歌曲播出。';
+
+  @override
+  String get duckInResumeFailedNotice => '点播歌曲已播完，但无法自动恢复原本的播放器，请手动继续播放。';
+
+  @override
   String get settingsTitle => '设置';
 
   @override
@@ -4832,6 +4858,19 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get audioOutputSaveFailed => '聲音輸出已變更，但偏好儲存失敗，請重新選擇以重試。';
+
+  @override
+  String get duckInAnnounceTitle => '點歌插播提示音';
+
+  @override
+  String get duckInAnnounceHint =>
+      '客人用 QQ音樂、網易雲等外部播放器放歌時收到點歌，會先暫停外部播放器、播提示音再播點播歌曲，播完自動恢復。';
+
+  @override
+  String get duckInPauseFailedNotice => '有顧客點歌，但無法自動暫停目前的播放器，請手動暫停，讓點播歌曲播出。';
+
+  @override
+  String get duckInResumeFailedNotice => '點播歌曲已播完，但無法自動恢復原本的播放器，請手動繼續播放。';
 
   @override
   String get settingsTitle => '設定';

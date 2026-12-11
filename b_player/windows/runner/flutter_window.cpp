@@ -7,6 +7,7 @@
 
 #include "flutter/generated_plugin_registrant.h"
 #include "desktop_multi_window/desktop_multi_window_plugin.h"
+#include "smtc_control.h"
 
 namespace {
 
@@ -36,6 +37,8 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  // 点歌插播要控制外部播放器（SMTC）：只挂主引擎，投放窗不需要。
+  RegisterSmtcChannel(flutter_controller_->engine()->messenger());
   // 投放窗是插件另起的引擎，方法通道不共享，必须在这里替每个新引擎补一次插件注册。
   DesktopMultiWindowSetWindowCreatedCallback([](void* controller) {
     auto* flutter_view_controller =

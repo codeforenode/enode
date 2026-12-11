@@ -28,6 +28,7 @@ import '../l10n/l10n.dart';
 import '../log.dart';
 import 'audio_output.dart';
 import 'cast_settings.dart';
+import 'duck_in.dart';
 import 'lrc.dart';
 import 'self_playlist.dart';
 
@@ -65,8 +66,10 @@ class AppState extends ChangeNotifier {
     this.engine,
     this.watchdogPeriod = const Duration(seconds: 8),
     PlaylistStore? playlistStore,
+    DuckInController? duckIn,
   })  : demoMode = library == null,
-        library = library ?? Library.demo() {
+        library = library ?? Library.demo(),
+        duckIn = duckIn ?? DuckInController() {
     queue = demoMode ? _demoQueue(this.library) : <QueueItem>[];
     playing = demoMode;
     // 出厂歌单要读 asset 并检索上游，属于副作用，交给入口显式触发
@@ -166,6 +169,14 @@ class AppState extends ChangeNotifier {
 
   /// 操作员手动暂停过列表：定时时段开始时不要每 20 秒把他叫醒。
   bool _autoStartSuppressed = false;
+
+  /// 外部播放器让位（点歌插播抢占音频输出）：暂停/恢复/降级提醒都在这里。
+  /// 测试可注入假控制器（绕开 MethodChannel 与延迟）。
+  late final DuckInController duckIn;
+  DuckInChime? _duckInChime;
+
+  /// 过场提示音播放器按需创建：测试与无引擎环境不碰 media_kit。
+  DuckInChime get _chime => _duckInChime ??= DuckInChime();
 
   /// 当前歌曲播完后要执行的时段切换/停止。
   bool _scheduleStopPending = false;
@@ -1032,6 +1043,8 @@ class AppState extends ChangeNotifier {
   }
 
   void _resumeLocalAfterQueue() {
+    // 点播若是踩在外部播放器上插的，先把它恢复回来；没让过位时这是空操作。
+    unawaited(duckIn.resumeExternal());
     final shouldResume = _localEnabled && _localWasPlayingBeforeQueue;
     _localWasPlayingBeforeQueue = false;
     if (!shouldResume) {
@@ -1835,7 +1848,9 @@ class AppState extends ChangeNotifier {
       playing = true;
       _localNeedsLoad = true;
       unawaited(_warmArt(track.trackKey));
-      if (engine != null) unawaited(_loadCurrent());
+      // 开播前可能要先让外部播放器让位、再按设置播过场提示音，
+      // 全程异步；_loading 已立住，完成事件不会把刚进队的这首顶掉。
+      unawaited(_beginDuckInPlayback());
     }
     notifyListeners();
     if (wasEmpty) {
@@ -1844,6 +1859,26 @@ class AppState extends ChangeNotifier {
       edge.notifyQueueChanged();
     }
     return EnqueueResult.accepted(queue.length);
+  }
+
+  /// 点歌队首开播：先让外部播放器（若有）让位，按设置播过场提示音，再加载。
+  ///
+  /// 自建列表和外部播放器可能同时出声（比如店家忘了关其中一边），只要外部
+  /// 还有会话在放，插播前一律让位，否则点播歌曲会跟对方的歌混着响。
+  /// 提示音期间队列可能被清空或手动切歌——以 [_playGen] 为准，过期结果直接丢弃。
+  Future<void> _beginDuckInPlayback() async {
+    final hasEngine = engine != null;
+    // 只有真的发现了外部播放器在响（让位成败都算）才值得播过场提示音；
+    // 静场直接点歌时什么都不用插。
+    final preempted = hasEngine && await duckIn.pauseExternal();
+    if (_disposed) return;
+    if (preempted && duckIn.announce) {
+      final gen = _playGen;
+      await _chime.play();
+      if (_disposed || _playGen != gen) return;
+    }
+    if (_disposed || queue.isEmpty) return;
+    if (hasEngine) unawaited(_loadCurrent());
   }
 
   /// 把已经失效的 trackKey 映射成本机曲库里真实存在的一条。
@@ -2011,6 +2046,9 @@ class AppState extends ChangeNotifier {
     output?.dispose();
     // 等已进入原生层的设备操作收尾，再释放播放器。
     unawaited(() async {
+      // 插播踩着外部播放器时尽量把它叫回来，别让店家音乐一直静默。
+      await duckIn.resumeExternal();
+      await _duckInChime?.dispose();
       await output?.settled;
       await engine?.dispose();
     }());

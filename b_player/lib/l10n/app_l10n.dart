@@ -165,6 +165,30 @@ abstract class AppL10n {
   /// **'聲音輸出已變更，但偏好儲存失敗，請重新選擇以重試。'**
   String get audioOutputSaveFailed;
 
+  /// No description provided for @duckInAnnounceTitle.
+  ///
+  /// In zh_Hant, this message translates to:
+  /// **'點歌插播提示音'**
+  String get duckInAnnounceTitle;
+
+  /// No description provided for @duckInAnnounceHint.
+  ///
+  /// In zh_Hant, this message translates to:
+  /// **'客人用 QQ音樂、網易雲等外部播放器放歌時收到點歌，會先暫停外部播放器、播提示音再播點播歌曲，播完自動恢復。'**
+  String get duckInAnnounceHint;
+
+  /// No description provided for @duckInPauseFailedNotice.
+  ///
+  /// In zh_Hant, this message translates to:
+  /// **'有顧客點歌，但無法自動暫停目前的播放器，請手動暫停，讓點播歌曲播出。'**
+  String get duckInPauseFailedNotice;
+
+  /// No description provided for @duckInResumeFailedNotice.
+  ///
+  /// In zh_Hant, this message translates to:
+  /// **'點播歌曲已播完，但無法自動恢復原本的播放器，請手動繼續播放。'**
+  String get duckInResumeFailedNotice;
+
   /// No description provided for @settingsTitle.
   ///
   /// In zh_Hant, this message translates to:

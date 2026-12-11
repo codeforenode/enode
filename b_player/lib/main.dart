@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:local_notifier/local_notifier.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
@@ -70,6 +71,12 @@ Future<void> main(List<String> args) async {
   if (Platform.isWindows) {
     desktop = WindowsHost(navigatorKey);
     await windowManager.ensureInitialized();
+    // 主窗收进托盘后，点歌插播的降级提醒走系统通知（托盘弹窗）。
+    try {
+      await localNotifier.setup(appName: 'eNode');
+    } catch (e) {
+      debugPrint('系统通知初始化失败：$e');
+    }
     // 第二个进程只负责把已有窗口叫起来，然后自己退场——曲库索引与 MQTT 只归一个进程持有。
     if (!await claimSingleInstance(onActivate: desktop.showWindow)) exit(0);
     // 首帧显示前就摆到屏幕中间，避免先闪在左上角再跳；窗口比工作区还大时贴住左上。
@@ -179,6 +186,9 @@ class _BPlayerAppState extends State<BPlayerApp> with WidgetsBindingObserver {
     );
     // 出厂歌单在后台解析（首次要检索上游，几十秒），不阻塞首屏。
     if (!_state.demoMode) unawaited(_state.featured.prepare());
+    // 点歌插播：过场提示音开关跟随本机设置；降级提醒走托盘系统通知。
+    _state.duckIn.announce = _settings.duckInAnnounce;
+    _state.duckIn.onFallbackNotice = _showDuckInNotice;
     // 投放只在 Windows 有意义：其他平台连屏都扫不到，别白扫还白写一次设置。
     if (Platform.isWindows) {
       _state.bindCastWindows();
@@ -196,6 +206,17 @@ class _BPlayerAppState extends State<BPlayerApp> with WidgetsBindingObserver {
   void _onSettingsChanged() {
     _applyLocale();
     widget.desktop?.refreshMenu();
+    _state.duckIn.announce = _settings.duckInAnnounce;
+  }
+
+  /// 主窗收进托盘时窗口内的提示看不见，插播降级信息必须走系统通知。
+  void _showDuckInNotice(String message) {
+    if (!Platform.isWindows) return;
+    try {
+      LocalNotification(title: 'eNode 点歌插播', body: message).show();
+    } catch (e) {
+      EnodeLog.w('duckin', '托盘通知发送失败：$message', e);
+    }
   }
 
   /// 托盘「退出」确认后、进程结束前：收投放窗、补发离线状态、断 MQTT，并留时间把包发出去。

@@ -12,6 +12,7 @@ add_library(${BINARY_NAME} SHARED
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
+  "smtc_control.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
   "runner.exe.manifest"
@@ -42,7 +43,12 @@ target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 # WM_GETOBJECT 子类化拦截（绕开 Flutter 无障碍命中测试崩溃）用 Comctl32 的
 # SetWindowSubclass/DefSubclassProc。
 target_link_libraries(${BINARY_NAME} PRIVATE "comctl32.lib")
+# SMTC（点歌插播控制外部播放器）：RoGetActivationFactory / WindowsGetStringRawBuffer。
+target_link_libraries(${BINARY_NAME} PRIVATE "runtimeobject.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+# SMTC（点歌插播）用 Flutter 生成的 C++/WinRT 投影：<winrt/Windows.Media.Control.h>。
+# flutter_assemble 先于本目标生成该目录（见下方 add_dependencies）。
+target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_BINARY_DIR}/include")
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)

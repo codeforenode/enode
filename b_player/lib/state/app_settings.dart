@@ -34,10 +34,14 @@ class AppSettings extends ChangeNotifier {
   static const _themeKey = 'ui.themeMode';
   static const _textKey = 'ui.textSize';
   static const _languageKey = 'ui.language';
+  static const _duckInAnnounceKey = 'duckin.announce';
 
   ThemeMode themeMode = ThemeMode.dark;
   TextSize textSize = TextSize.medium;
   AppLanguage language = AppLanguage.system;
+
+  /// 点歌插播时是否播过场提示音（外部播放器让位后、点播歌曲开始前）。
+  bool duckInAnnounce = true;
 
   Future<void> load() async {
     try {
@@ -50,10 +54,22 @@ class AppSettings extends ChangeNotifier {
       final saved = p.getString(_textKey);
       textSize = TextSize.values.firstWhere((t) => t.name == saved, orElse: () => TextSize.medium);
       language = AppLanguage.fromCode(p.getString(_languageKey));
+      duckInAnnounce = p.getBool(_duckInAnnounceKey) ?? true;
     } catch (_) {
       // 无插件环境：使用默认值。
     }
     notifyListeners();
+  }
+
+  void setDuckInAnnounce(bool value) {
+    if (duckInAnnounce == value) return;
+    duckInAnnounce = value;
+    notifyListeners();
+    try {
+      SharedPreferences.getInstance()
+          .then((p) => p.setBool(_duckInAnnounceKey, value))
+          .catchError((_) => false);
+    } catch (_) {}
   }
 
   void setTheme(ThemeMode mode) {

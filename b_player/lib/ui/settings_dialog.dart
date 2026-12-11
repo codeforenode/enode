@@ -238,7 +238,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           ),
         _Tab.audio => _scrolled(ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: _AudioOutput(state: widget.state),
+            child: _AudioOutput(state: widget.state, settings: widget.settings),
           )),
         _Tab.sources => _scrolled(OnlineSourcesPanel(state: widget.state)),
         _Tab.about => _scrolled(
@@ -260,8 +260,9 @@ class _SettingsPageState extends State<_SettingsPage> {
 }
 
 class _AudioOutput extends StatelessWidget {
-  const _AudioOutput({required this.state});
+  const _AudioOutput({required this.state, required this.settings});
   final AppState state;
+  final AppSettings settings;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +311,20 @@ class _AudioOutput extends StatelessWidget {
             ),
             if (output.message != null)
               Text(output.message!, style: kMini.copyWith(color: C.bad)),
+            const SizedBox(height: 24),
+            FieldLabel(t.duckInAnnounceTitle),
+            const SizedBox(height: 8),
+            ListenableBuilder(
+              listenable: settings,
+              builder: (context, _) => Row(children: [
+                Switch(
+                  value: settings.duckInAnnounce,
+                  onChanged: (value) => settings.setDuckInAnnounce(value),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(t.duckInAnnounceHint, style: kMini)),
+              ]),
+            ),
           ],
         );
       },

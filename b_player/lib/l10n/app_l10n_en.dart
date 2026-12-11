@@ -50,6 +50,21 @@ class AppL10nEn extends AppL10n {
       'Audio output changed, but the preference could not be saved. Select again to retry.';
 
   @override
+  String get duckInAnnounceTitle => 'Song request chime';
+
+  @override
+  String get duckInAnnounceHint =>
+      'When a request arrives while an external player (QQ Music, NetEase, etc.) is playing, that player is paused, a chime plays, and the request starts. The original player resumes afterwards.';
+
+  @override
+  String get duckInPauseFailedNotice =>
+      'A song was requested, but the current player could not be paused automatically. Please pause it manually so the request can play.';
+
+  @override
+  String get duckInResumeFailedNotice =>
+      'The requested songs finished, but the original player could not be resumed automatically. Please continue playback manually.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
