@@ -27,6 +27,35 @@ jobs:
             exit 1
           fi
 
+      # Git for Windows 2.56.1.windows.2 起不再自带 unzip（runner-images #15504），
+      # flutter-action 解压 Flutter SDK 需要它；用镜像自带的 7z 补一个最小垫片。
+      - name: Provide unzip shim
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          if ! command -v 7z >/dev/null 2>&1; then
+            echo '::error::neither unzip nor 7z is available on this runner'
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/shim"
+          cat > "$RUNNER_TEMP/shim/unzip" <<'EOF'
+          #!/bin/bash
+          dir=.
+          archives=()
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) dir="$2"; shift 2 ;;
+              -*) shift ;;
+              *) archives+=("$1"); shift ;;
+            esac
+          done
+          exec 7z x -y "-o$dir" "${archives[@]}"
+          EOF
+          chmod +x "$RUNNER_TEMP/shim/unzip"
+          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.44.8'
@@ -54,6 +83,35 @@ jobs:
       ENODE_CEF_DIR: ${{ github.workspace }}/.cef-cache
     steps:
       - uses: actions/checkout@v4
+
+      # Git for Windows 2.56.1.windows.2 起不再自带 unzip（runner-images #15504），
+      # flutter-action 解压 Flutter SDK 需要它；用镜像自带的 7z 补一个最小垫片。
+      - name: Provide unzip shim
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          if ! command -v 7z >/dev/null 2>&1; then
+            echo '::error::neither unzip nor 7z is available on this runner'
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/shim"
+          cat > "$RUNNER_TEMP/shim/unzip" <<'EOF'
+          #!/bin/bash
+          dir=.
+          archives=()
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) dir="$2"; shift 2 ;;
+              -*) shift ;;
+              *) archives+=("$1"); shift ;;
+            esac
+          done
+          exec 7z x -y "-o$dir" "${archives[@]}"
+          EOF
+          chmod +x "$RUNNER_TEMP/shim/unzip"
+          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
 
       - uses: subosito/flutter-action@v2
         with:
